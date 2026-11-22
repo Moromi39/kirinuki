@@ -20,6 +20,7 @@ def handle_ocr() -> bool:
     capture_coords = slurp.stdout.strip()
     if not capture_coords:
         print("No region selected\n")
+        subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Aborted", "No region selected"])
         return False
     subprocess.run(["grim", "-g", capture_coords, img_path])
 
@@ -28,6 +29,7 @@ def handle_ocr() -> bool:
     text = mocr(img_path)
     subprocess.run(["wl-copy", text])
     print(f'Extracted: {text}')
+    subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Success", f"Copied to clipboard:\n{text}"])
     
     return True
 
@@ -46,6 +48,7 @@ def handle_window():
     subprocess.run(["hyprctl", "eval", f'hl.dispatch(hl.dsp.cursor.move({cursor_pos}))'])
 
 def main():
+    
     if is_background:
         try:
             os.unlink(socket_path)
@@ -59,6 +62,7 @@ def main():
         server.listen(1)
 
         print('Server is listening for incoming connections...')
+        subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Started", "Listening for incoming connections..."])
 
         while True:
             connection, client_address = server.accept()
@@ -69,6 +73,7 @@ def main():
 
                 if not data:
                     print(f"Connection from {client_address} accepted but no data received")
+                    subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Data Error", f"Connection from {client_address} accepted but no data received"])
                 
                 print(f'Received: {data.decode().strip()}')
 
@@ -78,7 +83,8 @@ def main():
                             handle_window()
                             print('\n')
                     except Exception as e:
-                        print(f'Error handling ocr: {e}')
+                        print(f'Error handling ocr:\n {e}')
+                        subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Ocr Error", f"Error handling ocr:\n{e}"])
 
                 elif data.decode().strip() == "stop":
                     os.unlink(socket_path)
@@ -91,3 +97,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+    print("Closed")
+    subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Closed", "Kanji Snap Closed"])
+
