@@ -11,3 +11,8 @@ wheels/
 
 #models
 models/
+
+# testing
+.test*
+.test*/
+QmlExample/
