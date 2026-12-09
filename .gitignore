@@ -16,3 +16,6 @@ models/
 .test*
 .test*/
 QmlExample/
+
+# Generated 
+dictionaries/
