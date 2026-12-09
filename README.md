@@ -1,3 +1,3 @@
-# KIRINUKI
+# Kirinuki
 
 yep description
