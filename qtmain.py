@@ -6,6 +6,7 @@ from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import (
     QApplication, QLineEdit, QMainWindow, QVBoxLayout, QWidget, QHBoxLayout, QPushButton
 )
+from ocr_handling import handle_ocr
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
@@ -13,6 +14,7 @@ signal.signal(signal.SIGINT, signal.SIG_DFL)
 class Window(QMainWindow):
     def __init__(self):
         super().__init__()
+        self.text = "Look up a word or use ocr for visual search..."
         self.setWindowTitle("Kirinuki")
         self.resize(900, 700)
 
@@ -20,13 +22,15 @@ class Window(QMainWindow):
         self.setCentralWidget(central)
         layout = QVBoxLayout(central)
 
-        self.button = QPushButton("Submit")
+        self.sub_button = QPushButton("Submit")
+        self.ocr_button = QPushButton("Ocr")
         self.search = QLineEdit()
-        self.search.setPlaceholderText("Look up a word or use ocr for visual search...")
+        self.search.setPlaceholderText(self.text)
         
         hlayout = QHBoxLayout()
         hlayout.addWidget(self.search)
-        hlayout.addWidget(self.button)
+        hlayout.addWidget(self.sub_button)
+        hlayout.addWidget(self.ocr_button)
 
 
         layout.addLayout(hlayout)
@@ -35,6 +39,13 @@ class Window(QMainWindow):
         html = Path(__file__).parent / "dictionaries/jitendex/test_html.html"
         self.lookup_result.load(QUrl.fromLocalFile(str(html.resolve())))
         layout.addWidget(self.lookup_result, stretch=1)
+
+
+        self.ocr_button.clicked.connect(self.run_ocr)
+
+    def run_ocr(self):
+        self.text = handle_ocr()
+        self.search.setPlaceholderText(handle_ocr())
 
 
 

@@ -15,7 +15,7 @@ is_background = True
 
 mocr = MangaOcr(pretrained_model_name_or_path=str(MODEL))
 
-def handle_ocr() -> bool:
+def handle_ocr() -> bool|str:
     slurp = subprocess.run(["slurp"], capture_output=True, text=True)
     capture_coords = slurp.stdout.strip()
     if not capture_coords:
@@ -27,11 +27,11 @@ def handle_ocr() -> bool:
     print(f'Region {capture_coords} saved to {img_path}')
 
     text = mocr(img_path)
-    subprocess.run(["wl-copy", text])
-    print(f'Extracted: {text}')
-    subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Success", f"Copied to clipboard:\n{text}"])
+    # subprocess.run(["wl-copy", text])
+    # print(f'Extracted: {text}')
+    # subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Success", f"Copied to clipboard:\n{text}"])
     
-    return True
+    return text
 
 def handle_window():
     current_window = subprocess.run(["hyprctl", "repl", 'hl.get_active_window().class'], capture_output=True, text=True).stdout.strip()
