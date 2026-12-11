@@ -19,3 +19,7 @@ QmlExample/
 
 # Generated 
 dictionaries/
+
+
+# other
+.deprecatedmain.py.old

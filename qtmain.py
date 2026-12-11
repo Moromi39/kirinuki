@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
     QApplication, QLineEdit, QMainWindow, QVBoxLayout, QWidget, QHBoxLayout, QPushButton
 )
 from ocr_handling import handle_ocr
+from html_lookup import raw_lookup
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
@@ -36,8 +37,8 @@ class Window(QMainWindow):
         layout.addLayout(hlayout)
 
         self.lookup_result = QWebEngineView()
-        html = Path(__file__).parent / "dictionaries/jitendex/test_html.html"
-        self.lookup_result.load(QUrl.fromLocalFile(str(html.resolve())))
+        self.html = ""
+        # self.lookup_result.load(QUrl.fromLocalFile(str(html.resolve())))
         layout.addWidget(self.lookup_result, stretch=1)
 
 
@@ -45,7 +46,9 @@ class Window(QMainWindow):
 
     def run_ocr(self):
         self.text = handle_ocr()
-        self.search.setPlaceholderText(handle_ocr())
+        self.search.setPlaceholderText(self.text)
+        self.html = "\n".join(raw_lookup(self.text))
+        self.lookup_result.setHtml(self.html, QUrl.fromLocalFile(str(Path(__file__).parent.resolve()) + "/dictionaries/jitendex/"))
 
 
 

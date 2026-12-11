@@ -11,7 +11,6 @@ socket_path = '/tmp/kanji-snap-socket'
 MODEL = Path(__file__).resolve().parent / "models" / "manga-ocr-base" / "aa6573bd10b0d446cbf622e29c3e084914df9741"
 img_path = "/tmp/kanji.png"
 
-is_background = True
 
 mocr = MangaOcr(pretrained_model_name_or_path=str(MODEL))
 
@@ -33,19 +32,6 @@ def handle_ocr() -> bool|str:
     
     return text
 
-def handle_window():
-    current_window = subprocess.run(["hyprctl", "repl", 'hl.get_active_window().class'], capture_output=True, text=True).stdout.strip()
-
-    cursor_x = subprocess.run(["hyprctl", "repl", "hl.get_cursor_pos().x"], capture_output=True, text=True).stdout.strip()
-    cursor_y = subprocess.run(["hyprctl", "repl", "hl.get_cursor_pos().y"], capture_output=True, text=True).stdout.strip()
-    cursor_pos = f'{{x = {cursor_x}, y = {cursor_y}}}'
-
-    subprocess.run(["hyprctl", "eval", 'hl.dispatch(hl.dsp.focus({ window = "class:firefox" }))'])
-
-    time.sleep(.2)
-
-    subprocess.run(["hyprctl", "eval", f'hl.dispatch(hl.dsp.focus({{ window = "class:{current_window}" }}))'])
-    subprocess.run(["hyprctl", "eval", f'hl.dispatch(hl.dsp.cursor.move({cursor_pos}))'])
 
 def main():
     
@@ -91,7 +77,6 @@ def main():
                     break
     else:
         handle_ocr()
-        handle_window()
 
 
 
