@@ -26,7 +26,7 @@ def handle_ocr() -> bool|str:
     print(f'Region {capture_coords} saved to {img_path}')
 
     text = mocr(img_path)
-    # subprocess.run(["wl-copy", text])
+    subprocess.run(["wl-copy", text])
     # print(f'Extracted: {text}')
     # subprocess.run(["notify-send", "-a", "Kanji Snap", "Kanji Snap Success", f"Copied to clipboard:\n{text}"])
     
