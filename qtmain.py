@@ -1,27 +1,30 @@
 import signal
 import sys
+from PySide6.QtGui import QMouseEvent
 from pathlib import Path
-from PySide6.QtCore import QUrl, Qt
+from PySide6.QtCore import QUrl, Qt, Signal
 from PySide6.QtWebEngineWidgets import QWebEngineView
 from PySide6.QtWidgets import (
     QApplication, QLineEdit, QMainWindow, QVBoxLayout, QWidget, QHBoxLayout, QPushButton, QGroupBox, QSizePolicy
 )
 from tentoku import Token
 from ocr_handling import handle_ocr
-from html_lookup import raw_lookup
 from tokenize_phrase import TokenizePhrase, DictionaryForm
+from html_lookup import html_headword, raw_lookup
 
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
 
 
 class TextButton(QPushButton):
+    right_clicked = Signal()
     
     def __init__(self, text="", parent=None, h_padding=1):
         super().__init__(text, parent)
         self._h_padding = h_padding
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
         self.setFlat(True)
+        self.setCheckable(True)
         
 
     def sizeHint(self):
@@ -36,6 +39,14 @@ class TextButton(QPushButton):
     def setText(self, text):
         super().setText(text)
         self.updateGeometry()
+
+    def mousePressEvent(self, e: QMouseEvent):
+        if e.button() == Qt.MouseButton.RightButton:
+            self.right_clicked.emit()
+        else:
+            super().mousePressEvent(e)
+        
+
 
     
 
@@ -86,20 +97,22 @@ class Window(QMainWindow):
         self.ocr_button.clicked.connect(self.run_ocr)
         self.sub_button.clicked.connect(self.on_submit)
         
+        self.split_button = QPushButton("Split")
+        self.merge_button = QPushButton("Merge")
 
 
     def clear_Hlayout(self, layout: QHBoxLayout):
         while layout.count():
             item = layout.takeAt(0)
             widget = item.widget()
-            if widget is not None:
+            if widget is not None and not isinstance(widget, QPushButton):
                 widget.deleteLater()
 
     def on_submit(self):
         self.text = self.search.text()
         self.tokens = TokenizePhrase(self.text)
         self.token_map = DictionaryForm(self.tokens)
-        self.html = next(iter(self.token_map.values()))[0]
+        self.html = "\n".join(next(iter(self.token_map.values())))
         self.create_text_buttons(self.tokens, self.token_layout)
         self.update_html(self.html)
 
@@ -113,17 +126,34 @@ class Window(QMainWindow):
         self.tokens = TokenizePhrase(self.text)
         self.token_map = DictionaryForm(self.tokens)
 
-        self.html = next(iter(self.token_map.values()))[0] #"\n".join(raw_lookup(self.text)) #will deprecate once full tokenization
+        self.html = "\n".join(next(iter(self.token_map.values()))) #"\n".join(raw_lookup(self.text)) deprecated
 
         self.create_text_buttons(self.tokens, self.token_layout)
         self.update_html(self.html)
+
+    def combined_html(self, token, token_dictionary):
+        full_html = "\n".join(token_dictionary[token.text])
+        return full_html
+
+    def on_token_right_click(self, button: TextButton, token: Token):
+        if button.isChecked():
+            button.setChecked(False)
+        else:
+            button.setChecked(True)
+        print(f"""
+              text: {token.text}
+              start: {token.start}
+              end: {token.end}
+              """)
 
 
     def create_text_buttons(self, tokens, layout):
         self.clear_Hlayout(layout)
         for token in tokens:
             button = TextButton(token.text)
-            button.clicked.connect(lambda checked=False, t=token: self.update_html(self.token_map[t.text][0]))
+            # button.clicked.connect(lambda checked=False, t=token: self.update_html(self.token_map[t.text][0]))
+            button.clicked.connect(lambda checked=False, t=token, d=self.token_map: self.update_html(self.combined_html(t, d)))
+            button.right_clicked.connect(lambda checked=True, t=token, b=button: self.on_token_right_click(b, t))
             layout.addWidget(button)
         return layout
 
