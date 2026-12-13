@@ -1,9 +1,17 @@
 import sqlite3
 from pathlib import Path
+from bs4 import BeautifulSoup
 
 DB_PATH = Path(__file__).parent / "dictionaries/jitendex/jitendex.db"
 
 con = sqlite3.connect(DB_PATH)
+
+def html_headword(html):
+    soup = BeautifulSoup(html, "html.parser")
+    el = soup.select_one(".headword")
+
+    return el.get_text(strip=True) if el else None
+
 
 def raw_lookup(key, depth=0):
     cur = con.cursor()
@@ -16,7 +24,8 @@ def raw_lookup(key, depth=0):
                 results += raw_lookup(body[len("@@@LINK="):], depth + 1)
         else:
             results.append(body)
+    results.sort(key=lambda html: html_headword(html) != key)
     return results
 
 # html = "\n".join(raw_lookup("猫"))
-print("\n".join(raw_lookup("98709dfdkkeifjvkjboi3")))
+print(html_headword("\n".join(raw_lookup("この"))))

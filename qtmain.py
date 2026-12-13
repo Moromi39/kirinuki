@@ -84,6 +84,7 @@ class Window(QMainWindow):
 
 
         self.ocr_button.clicked.connect(self.run_ocr)
+        self.sub_button.clicked.connect(self.on_submit)
         
 
 
@@ -94,6 +95,13 @@ class Window(QMainWindow):
             if widget is not None:
                 widget.deleteLater()
 
+    def on_submit(self):
+        self.text = self.search.text()
+        self.tokens = TokenizePhrase(self.text)
+        self.token_map = DictionaryForm(self.tokens)
+        self.html = next(iter(self.token_map.values()))[0]
+        self.create_text_buttons(self.tokens, self.token_layout)
+        self.update_html(self.html)
 
     def update_html(self, html):
         self.search.setText(self.text)

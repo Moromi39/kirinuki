@@ -11,15 +11,22 @@ def TokenizePhrase(text: str)->list[Token]:
     return tokens
 
 
+def rank_key(c):
+    chain_len = min((len(ch) for ch in c.reason_chains), default=0)
+    return (
+        chain_len > 0,
+        chain_len,
+    )
 
 def DictionaryForm(tokens: list[Token])->dict[str, list[str]]:
     token_html_map: dict[str, list[str]] = {}
     for token in tokens:
         candidates: list[CandidateWord] = deinflect(token.text)
-        valid_candidate_entries: list[str] = []
+        valid_candidate_entries= []
         for candidate in candidates:
             cand_entry = raw_lookup(candidate.word)
             if cand_entry:
-                valid_candidate_entries.append("\n".join(cand_entry))
-        token_html_map[token.text] = valid_candidate_entries
+                valid_candidate_entries.append((candidate, cand_entry))
+        valid_candidate_entries.sort(key=lambda h: rank_key(h[0]))
+        token_html_map[token.text] = ["\n".join(cand_entry) for _, cand_entry in valid_candidate_entries]
     return token_html_map
