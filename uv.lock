@@ -325,7 +325,7 @@ wheels = [
 ]
 
 [[package]]
-name = "kanji-snap"
+name = "kirinuki"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

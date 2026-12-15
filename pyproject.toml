@@ -1,5 +1,5 @@
 [project]
-name = "kanji-snap"
+name = "kirinuki"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
@@ -11,6 +11,7 @@ dependencies = [
     "pyside6>=6.12.1",
     "tentoku>=0.1.8",
 ]
+license = "GPL-3.0-or-later"
 
 [tool.pyright]
 venvPath = "."
