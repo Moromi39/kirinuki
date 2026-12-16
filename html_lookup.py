@@ -2,9 +2,6 @@ import sqlite3
 from pathlib import Path
 from bs4 import BeautifulSoup
 
-DB_PATH = Path(__file__).parent / "dictionaries/jitendex/jitendex.db"
-
-con = sqlite3.connect(DB_PATH)
 
 def html_headword(html):
     soup = BeautifulSoup(html, "html.parser")
@@ -13,7 +10,7 @@ def html_headword(html):
     return el.get_text(strip=True) if el else None
 
 
-def raw_lookup(key, depth=0):
+def raw_lookup(key, con, depth=0):
     cur = con.cursor()
     cur.execute("SELECT paraphrase FROM mdx WHERE entry = ?", (key,))
     results = []
@@ -21,7 +18,7 @@ def raw_lookup(key, depth=0):
         body = body.strip()
         if body.startswith("@@@LINK="):
             if depth < 5:  # guard against redirect loops
-                results += raw_lookup(body[len("@@@LINK="):], depth + 1)
+                results += raw_lookup(body[len("@@@LINK="):], con, depth + 1)
         else:
             results.append(body)
     results.sort(key=lambda html: html_headword(html) != key)

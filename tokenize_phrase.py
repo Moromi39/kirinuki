@@ -18,13 +18,13 @@ def rank_key(c):
         chain_len,
     )
 
-def DictionaryForm(tokens: list[Token])->dict[str, list[str]]:
+def DictionaryForm(tokens: list[Token], con)->dict[str, list[str]]:
     token_html_map: dict[str, list[str]] = {}
     for token in tokens:
         candidates: list[CandidateWord] = deinflect(token.text)
         valid_candidate_entries= []
         for candidate in candidates:
-            cand_entry = raw_lookup(candidate.word)
+            cand_entry = raw_lookup(candidate.word, con)
             if cand_entry:
                 valid_candidate_entries.append((candidate, cand_entry))
         valid_candidate_entries.sort(key=lambda h: rank_key(h[0]))

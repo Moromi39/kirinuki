@@ -1,0 +1,11 @@
+[options]
+#
+pretrained = true
+
+
+[paths]
+model_base_path = "models/manga-ocr-base"
+model = "models/manga-ocr-base/aa6573bd10b0d446cbf622e29c3e084914df9741"
+kanji_img = "/tmp/kanji.png"
+socket = "/tmp/kirinuki-socket"	
+

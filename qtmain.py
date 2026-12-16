@@ -10,10 +10,22 @@ from PySide6.QtWidgets import (
 from tentoku import Token
 from ocr_handling import handle_ocr
 from tokenize_phrase import TokenizePhrase, DictionaryForm
-from html_lookup import html_headword, raw_lookup
+import tomllib
+from manga_ocr import MangaOcr
+from ensure_dependencies import check_missing_deps
+import sqlite3
 
 
 signal.signal(signal.SIGINT, signal.SIG_DFL)
+config_path = Path(__file__).parent / "config.toml"
+
+with open(config_path, "rb") as f:
+    config = tomllib.load(f)
+
+socket_path = config["paths"]["socket"]
+
+
+img_path = config["paths"]["kanji_img"]
 
 
 class TextButton(QPushButton):
@@ -52,13 +64,15 @@ class TextButton(QPushButton):
 
 
 class Window(QMainWindow):
-    def __init__(self):
+    def __init__(self, mocr, con):
         super().__init__()
         self.text = "Look up a word or use ocr for visual search..."
         self.setWindowTitle("Kirinuki")
         self.resize(900, 700)
         self.tokens: list[Token] = []
         self.token_map: dict[str, list[str]]= {}
+        self.mocr = mocr
+        self.con = con
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -105,13 +119,13 @@ class Window(QMainWindow):
         while layout.count():
             item = layout.takeAt(0)
             widget = item.widget()
-            if widget is not None and not isinstance(widget, QPushButton):
+            if widget is not None:
                 widget.deleteLater()
 
     def on_submit(self):
         self.text = self.search.text()
         self.tokens = TokenizePhrase(self.text)
-        self.token_map = DictionaryForm(self.tokens)
+        self.token_map = DictionaryForm(self.tokens, self.con)
         self.html = "\n".join(next(iter(self.token_map.values())))
         self.create_text_buttons(self.tokens, self.token_layout)
         self.update_html(self.html)
@@ -122,9 +136,9 @@ class Window(QMainWindow):
 
 
     def run_ocr(self):
-        self.text = handle_ocr()
+        self.text = handle_ocr(self.mocr, img_path)
         self.tokens = TokenizePhrase(self.text)
-        self.token_map = DictionaryForm(self.tokens)
+        self.token_map = DictionaryForm(self.tokens, self.con)
 
         self.html = "\n".join(next(iter(self.token_map.values()))) #"\n".join(raw_lookup(self.text)) deprecated
 
@@ -159,8 +173,16 @@ class Window(QMainWindow):
 
 
 if __name__ == "__main__":
+    if check_missing_deps():
+        sys.exit()
+    
+    DB_PATH = Path(__file__).parent / "dictionaries/jitendex/jitendex.db"
+    con = sqlite3.connect(DB_PATH)
+
+    mocr = MangaOcr(pretrained_model_name_or_path=str(Path(__file__).resolve().parent / config["paths"]["model_base_path"]))
+
     app = QApplication(sys.argv)
-    win = Window()
+    win = Window(mocr, con)
     win.show()
     sys.exit(app.exec())
 
