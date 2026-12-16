@@ -25,7 +25,6 @@ Tested on Python 3.13
 ### Other
 
 - jitendex for Mdict
-- jmdict
 
 ## Install
 
@@ -40,7 +39,7 @@ Tested on Python 3.13
     ```
 4. Install python dependencies with pip
     ```
-    pip install bs4 manga-ocr mdict-utils pyside6 tentoku torchvision
+    pip install beautifulsoup4 manga-ocr mdict-utils pyside6 tentoku torchvision
     ```
 5.  Download and extract the contents of jitendex for Mdict from https://jitendex.org/pages/downloads.html
     move the jitendex directory into the dictionaries directory.
@@ -49,11 +48,37 @@ Tested on Python 3.13
     ```
     python qtmain.py
     ```
-    it will take a few minutes on the first run to unpack the dictionaries and download the ocr model, it will be several GB
+    it will take a few minutes on the first run to unpack the dictionaries and download the ocr model. It will be several GB
 	
 ### Running it later:
 
 Remember to source the virtual environment then run the same way as before.
 
+## Credits
+
+### Dictionary data
+
+This project uses dictionary data from [Jitendex](https://jitendex.org), licensed under
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The original MDict
+file was converted to SQLite for use in this app. The Jitendex data is **not** covered
+by this project's GPL license and remains under CC BY-SA 4.0.
+
+Jitendex includes material from:
+
+- [JMdict](https://www.edrdg.org) dictionary data, provided by the Electronic Dictionary Research and Development Group (EDRDG)
+- Example sentences from [Tatoeba](https://tatoeba.org), licensed under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)
+- Furigana positional data from the [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana) project, licensed under CC BY-SA
+
+Jmdict is also pulled in by tentoku for use in tokenization
+
+### Software
+
+- [tentoku](https://github.com/eridgd/tentoku) (GPL-3.0-or-later)
+- [manga-ocr](https://github.com/kha-white/manga-ocr) (Apache-2.0)
+- [PySide6 / Qt](https://www.qt.io) (LGPL-3.0 / GPL)
+- [Beautiful Soup](https://www.crummy.com/software/BeautifulSoup/) (MIT)
+- [mdict-utils](https://github.com/liuyug/mdict-utils) (MIT)
+
+Other dependencies are listed in `pyproject.toml` and retain their own licenses.
 	
 
