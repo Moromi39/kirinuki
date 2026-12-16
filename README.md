@@ -59,8 +59,8 @@ Remember to source the virtual environment then run the same way as before.
 ### Dictionary data
 
 This project uses dictionary data from [Jitendex](https://jitendex.org), licensed under
-[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The original MDict
-file was converted to SQLite for use in this app. The Jitendex data is **not** covered
+[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The app converts the original MDict
+file to SQLite. The Jitendex data is **not** covered
 by this project's GPL license and remains under CC BY-SA 4.0.
 
 Jitendex includes material from:
@@ -69,7 +69,7 @@ Jitendex includes material from:
 - Example sentences from [Tatoeba](https://tatoeba.org), licensed under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/)
 - Furigana positional data from the [JmdictFurigana](https://github.com/Doublevil/JmdictFurigana) project, licensed under CC BY-SA
 
-Jmdict is also pulled in by tentoku for use in tokenization
+Tentoku also uses JMdict (provided by EDRDG) for tokenization 
 
 ### Software
 
@@ -81,4 +81,7 @@ Jmdict is also pulled in by tentoku for use in tokenization
 
 Other dependencies are listed in `pyproject.toml` and retain their own licenses.
 	
+## License
+
+[GPL-3.0 or later](./LICENSE) 
 
