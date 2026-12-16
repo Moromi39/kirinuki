@@ -4,7 +4,31 @@ Uses manga-ocr to extract japanese text from a region on the screen and provide 
 
 **Requires a wlroots-based Wayland compositor**
 
+## Requirements/dependencies
+
+Tested on Python 3.13
+
+### System packages
+
+- slurp
+- grim
+
+### Python dependencies
+
+- beautifulsoup4
+- manga-ocr
+- mdict-utils
+- pyside6
+- tentoku
+- torchvision
+
+### Other
+
+- jitendex for Mdict
+- jmdict
+
 ## Install
+
 1. Install slurp and grim using your distro's package manager
 
 2. Clone the repo into desired location and cd into it
@@ -25,7 +49,11 @@ Uses manga-ocr to extract japanese text from a region on the screen and provide 
     ```
     python qtmain.py
     ```
-    it will take a few minutes on the first run to unpack the dictionaries and download the ocr model
+    it will take a few minutes on the first run to unpack the dictionaries and download the ocr model, it will be several GB
 	
+### Running it later:
+
+Remember to source the virtual environment then run the same way as before.
+
 	
 
