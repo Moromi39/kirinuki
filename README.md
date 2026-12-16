@@ -2,7 +2,7 @@
 
 Uses manga-ocr to extract japanese text from a region on the screen and provide a dictionary entry.
 
-Requires a wlroots-based Wayland compositor
+**Requires a wlroots-based Wayland compositor**
 
 ## Install
 1. Install slurp and grim using your distro's package manager
@@ -18,14 +18,10 @@ Requires a wlroots-based Wayland compositor
     ```
     pip install bs4 manga-ocr mdict-utils pyside6 tentoku torchvision
     ```
-5. Create a dictionaries directory
-    ```
-    mkdir dictionaries
-    ```
-    then download and extract the contents of jitendex for Mdict from https://jitendex.org/pages/downloads.html
-    move the jitendex directory into the dictionaries directory you just made.
+5.  Download and extract the contents of jitendex for Mdict from https://jitendex.org/pages/downloads.html
+    move the jitendex directory into the dictionaries directory.
 
-7. Run the program once with
+6. Run the program once with
     ```
     python qtmain.py
     ```

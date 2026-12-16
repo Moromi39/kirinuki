@@ -18,8 +18,8 @@ models/
 QmlExample/
 
 # Generated 
-dictionaries/
-
+dictionaries/*
+!dictionaries/.gitkeep
 
 # other
 .deprecatedmain.py.old
