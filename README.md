@@ -54,6 +54,12 @@ Tested on Python 3.13
 
 Remember to source the virtual environment then run the same way as before.
 
+## Known Issues
+
+- Pronunciation audio does not work (not yet implemented)
+- Selecting individual words leaves them selected even when selecting another one
+    - This does not affect functionality in any meaningful way, but they can be deselected with right click if it's annoying.
+
 ## Credits
 
 ### Dictionary data
